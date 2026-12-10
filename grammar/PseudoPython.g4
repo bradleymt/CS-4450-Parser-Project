@@ -1,6 +1,7 @@
 //Division of roles:
 //Arithmetic - Michael
 //Assignment - Cole
+//Loops and function calls - Cole
 //Data Types and Parser Integration - Bradley
 
 grammar PseudoPython;
@@ -52,6 +53,8 @@ docstring
 
 compoundStatement
     : ifStatement
+    | whileStatement
+    | forStatement
     ;
 
 //If statements, with any number of elifs and an optional else
@@ -65,7 +68,32 @@ ifStatement
     : IF condition COLON block (ELIF condition COLON block)* (ELSE COLON block)?
     ;
 
-//Indented block of statements, used by if/elif/else (and loops later)
+//While loops, with an optional else like Python (runs when the loop ends without a break)
+//ex:  while x > 0:
+//         x -= 1
+//     else:
+//         done = True
+whileStatement
+    : WHILE condition COLON block (ELSE COLON block)?
+    ;
+
+//For loops, also with an optional else
+//ex:  for i in range(10):
+//         total += i
+forStatement
+    : FOR NAME IN iterable COLON block (ELSE COLON block)?
+    ;
+
+//What can go after 'in': a list, a function call like range(...), a variable, or a string
+//functionCall is listed before NAME so range(10) isn't read as just the name range
+iterable
+    : list
+    | functionCall
+    | NAME
+    | STRING
+    ;
+
+//Indented block of statements, used by if/elif/else and loops
 block
     : NEWLINE INDENT statement+ DEDENT
     ;
@@ -156,8 +184,19 @@ factor
     | FLOAT
     | STRING
     | BOOLEAN
+    | functionCall
     | NAME
     | '(' expression ')'
+    ;
+
+//Function calls, mainly so range(...) works. ex: range(10), range(1, 10), range(10, 0, -2), f()
+functionCall
+    : NAME '(' arguments? ')'
+    ;
+
+//Values separated by commas (trailing comma allowed, like Python and lists)
+arguments
+    : value (',' value)* ','?
     ;
 
 //Lists
@@ -214,6 +253,16 @@ BOOLEAN
 IF   : 'if' ;
 ELIF : 'elif' ;
 ELSE : 'else' ;
+
+// Keywords for loops, above NAME so they aren't read as names.
+WHILE : 'while' ;
+FOR   : 'for' ;
+IN    : 'in' ;
+
+// Keywords for break/continue/pass, above NAME so they aren't read as names.
+BREAK    : 'break' ;
+CONTINUE : 'continue' ;
+PASS     : 'pass' ;
 
 // Keywords for conditions.
 AND : 'and' ;

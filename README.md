@@ -15,7 +15,7 @@ Video: Nada
 |---|---|
 | Bradley Thornton | Data types, lists, parser setup (CMake, C++ driver, tree printing), indentation (`IndentLexer`), comments, README |
 | Michael Bergen | Arithmetic operators and unary minus, conditions (comparisons, `and`/`or`/`not`), Deliverable 2 test file |
-| Cole Bircher | Assignment operators, if/elif/else statements, indentation tests |
+| Cole Bircher | Assignment operators, if/elif/else statements, indentation tests, `while`/`for` loops, function calls (`range`), loop tests |
 
 <!-- TODO: loops and nested structures for deliverable 3 -->
 
@@ -34,7 +34,9 @@ Video: Nada
 - Python's precedence is followed: `or` is lowest, then `and`, then `not`, then comparisons, then arithmetic. So `not a < b or c` means `(not (a < b)) or c`
 
 ### Deliverable 3
-- `while` and `for` loops <!-- TODO: fill in once loops implemented -->
+- `while` loops: `while condition:` followed by a block, with an optional `else:` block (Python runs it when the loop ends without a `break`)
+- `for` loops: `for name in iterable:` followed by a block, with an optional `else:` block. After `in` can come a list (`[1, 2, 3]`), a variable name, a string, or a function call such as `range(...)`
+- Function calls: `name(arguments)`, where the arguments are values separated by commas. This is mainly for `range(10)`, `range(1, 10)` and `range(10, 0, -2)`, but calls work anywhere a value can go (`n = len(items) + 1`)
 - Nested structures: any block can hold any statement, including other blocks, to any depth
 - Comments:
   - `#` comments on their own line or after code
@@ -152,5 +154,6 @@ All of these should parse with no errors except `bad_indentation_test.py`.
 - `tests/lists_test.py` - empty, nested, mixed, and trailing comma lists
 - `tests/conditions_test.py` - comparisons, and/or/not, precedence, parentheses
 - `tests/indentation_test.py` - nested if/elif/else blocks, multi level dedents, tabs, blank/comment lines in blocks
+- `tests/loops_test.py` - `while` and `for` loops, each kind of value after `in`, `range` with 1, 2 and 3 arguments, loops with `else`
 - `tests/comments_test.py` - `#` comments in different places, triple quoted comments, `#` inside strings
 - `tests/bad_indentation_test.py` - every section should give an error
