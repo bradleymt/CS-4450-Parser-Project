@@ -22,11 +22,28 @@ statement
     | compoundStatement
     ;
 
+// Added break, continue, and pass as simple statements. - Michael
 simpleStatement
     : assignment
     | docstring
+    | breakStatement
+    |continueStatement
+    | passStatement
     ;
 
+// Break and continue only make sense inside of a loop. The check will happen in paser.cpp's checkLoopControl. - Michael
+breakStatement
+    : BREAK
+    ;
+
+continueStatement
+    : CONTINUE
+    ;
+
+// Pass is so a block can be empty. - Michael
+passStatement
+    : PASS
+    ;
 
 //A string on its own line, a """ triple quoted """ block used as a multi line comment. Python allows this (just doesnt do anything)
 docstring

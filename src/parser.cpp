@@ -23,6 +23,9 @@ int parseFile(string fileName)
 
     tree::ParseTree* tree = parser.program();
 
+    // Break/continue outside of a loop. Our grammar lets them exist anywhere so it falls to the parser to find ones outside of loops. - Michael
+    checkLoopControl(tree, &parser, false);
+
     int errors = lexer.getNumberOfSyntaxErrors() + lexer.getIndentErrors() + parser.getNumberOfSyntaxErrors();
 
     cout << "========== Parse Tree ==========" << endl;
@@ -45,6 +48,41 @@ int parseFile(string fileName)
     return errors;
 }
 
+// Break and continue are only allowed inside of a loop. This function walks the tree and reports any that aren't.
+// insideLoop is true when in the body of a while/for. The else block of a loop does't count as inside it (like in Python).
+// A loop inside the else block of another loop still counts though. - Michael
+void checkLoopControl(tree::ParseTree* node, PseudoPythonParser* parser, bool insideLoop)
+{
+    if(dynamic_cast<PseudoPythonParser::BreakStatementContext*>(node) != nullptr || dynamic_cast<PseudoPythonParser::ContinueStatementContext*>(node) != nullptr)
+    {
+        if(!insideLoop)
+        {
+            ParserRuleContext* rule = dynamic_cast<ParserRuleContext*>(node);
+            Token* keyword = rule->getStart();
+            parser->notifyErrorListeners(keyword, "'" + keyword->getText() + "' outside loop", nullptr);
+        }
+        return;
+    }
+
+    bool isLoop = dynamic_cast<PseudoPythonParser::WhileStatementContext*>(node) != nullptr || dynamic_cast<PseudoPythonParser::ForStatementContext*>(node) != nullptr;
+
+    bool inside = insideLoop;
+    if(isLoop)
+        inside = true;
+    
+
+    for(int i = 0; i < (int)node->children.size(); i++)
+    {
+        tree::ParseTree* child = node->children[i];
+
+        // Reached the else of the loop, everything after is outside the loop (unless an outer loop is around it).
+        tree::TerminalNode* leaf = dynamic_cast<tree::TerminalNode*>(child);
+        if(isLoop && leaf != nullptr && leaf->getSymbol()->getType() == PseudoPythonParser::ELSE)
+            inside = insideLoop;
+
+        checkLoopControl(child, parser, inside);
+    }
+}
 void printTree(tree::ParseTree* node, PseudoPythonParser* parser, int depth)
 {
     for (int i = 0; i < depth; i++)

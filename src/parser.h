@@ -11,6 +11,7 @@
 //returns num of syntax errors
 int parseFile(std::string fileName);
 
+void checkLoopControl(antlr4::tree::ParseTree* node, PseudoPythonParser* parser, bool insideLoop);
 void printTree(antlr4::tree::ParseTree* node, PseudoPythonParser* parser, int depth);
 std::string cleanText(std::string text);
 
