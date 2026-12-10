@@ -24,6 +24,13 @@ statement
 
 simpleStatement
     : assignment
+    | docstring
+    ;
+
+
+//A string on its own line, a """ triple quoted """ block used as a multi line comment. Python allows this (just doesnt do anything)
+docstring
+    : STRING
     ;
 
 compoundStatement
@@ -205,9 +212,13 @@ INTEGER
     : [0-9]+
     ;
 
-//single or double quotes, \ lets you escape a quote
+//single or double quotes, \ escapes a quote
+//triple quotes can go over multiple lines, .*? stops at first closing """ (antlr picks longest match, so """ isnt read as "" then ")
+
 STRING
-    : '"' ( '\\' . | ~["\\\r\n] )* '"'
+    : '"""' .*? '"""'
+    | '\'\'\'' .*? '\'\'\''
+    | '"' ( '\\' . | ~["\\\r\n] )* '"'
     | '\'' ( '\\' . | ~['\\\r\n] )* '\''
     ;
 
@@ -226,6 +237,7 @@ WS
     : [ \t]+ -> skip
     ;
 
+//# to the end of line, newline isnt part of the comment, so a comment after code still ends the statement, lines with only a comment are dropped by IndentLexer so they dont change indentation
 COMMENT
     : '#' ~[\r\n]* -> skip
     ;
