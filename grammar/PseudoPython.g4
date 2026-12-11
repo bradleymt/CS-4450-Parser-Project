@@ -30,6 +30,7 @@ simpleStatement
     | breakStatement
     |continueStatement
     | passStatement
+    | functionCall  //a call on its own line, like print(x)
     ;
 
 // Break and continue only make sense inside of a loop. The check will happen in paser.cpp's checkLoopControl. - Michael

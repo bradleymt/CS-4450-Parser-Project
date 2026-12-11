@@ -14,10 +14,8 @@ Video: Nada
 | Member | Work |
 |---|---|
 | Bradley Thornton | Data types, lists, parser setup (CMake, C++ driver, tree printing), indentation (`IndentLexer`), comments, README |
-| Michael Bergen | Arithmetic operators and unary minus, conditions (comparisons, `and`/`or`/`not`), Deliverable 2 test file |
+| Michael Bergen | Arithmetic operators and unary minus, conditions (comparisons, `and`/`or`/`not`), `break`/`continue`/`pass` and the check for `break`/`continue` outside a loop, nesting tests, Deliverable 2 and 3 test files, test runner (`run_tests.py`) |
 | Cole Bircher | Assignment operators, if/elif/else statements, indentation tests, `while`/`for` loops, function calls (`range`), loop tests |
-
-<!-- TODO: loops and nested structures for deliverable 3 -->
 
 ## Supported Features
 
@@ -35,8 +33,9 @@ Video: Nada
 
 ### Deliverable 3
 - `while` loops: `while condition:` followed by a block, with an optional `else:` block (Python runs it when the loop ends without a `break`)
-- `for` loops: `for name in iterable:` followed by a block, with an optional `else:` block. After `in` can come a list (`[1, 2, 3]`), a variable name, a string, or a function call such as `range(...)`
-- Function calls: `name(arguments)`, where the arguments are values separated by commas. This is mainly for `range(10)`, `range(1, 10)` and `range(10, 0, -2)`, but calls work anywhere a value can go (`n = len(items) + 1`)
+- `for` loops: `for name in iterable:` followed by a block, with optional `else:` block. After `in` can come a list (`[1, 2, 3]`), a variable name, a string, or a function call such as `range(...)`
+- Function calls: `name(arguments)`, where the arguments are values separated by commas. This is mainly for `range(10)`, `range(1, 10)` and `range(10, 0, -2)`, but calls work anywhere a value can go (`n = len(items) + 1`) and thir own line (`print(x)`)
+- `break`, `continue`, and `pass` statements. Using `break` or `continue` outside a loop is reported as an error (`'break' outside loop`), the same as in Python. The `else` block of a loop doesn't count as inside the loop
 - Nested structures: any block can hold any statement, including other blocks, to any depth
 - Comments:
   - `#` comments on their own line or after code
@@ -54,7 +53,7 @@ block : NEWLINE INDENT statement+ DEDENT ;
 ```
 
 `IndentLexer` also:
-- Drops blank lines and comment only lines, so they dont end a statemnt or change the indent
+- Drops blank lines and comment only lines, so they don't end a statement or change the indent
 - Adds a `NEWLINE` at the end of the file if the last line doesn't have one
 - Closes any blocks still open at the end of the file
 - Reports an error if a line dedents to a level that doesn't match any open block
@@ -99,7 +98,7 @@ cmake -S . -B build -G "MinGW Makefiles"
 cmake --build build
 ```
 
-First build downlods ANTLR 4.13.2 jar and C++ runtime. If `grammar/PseudoPython.g4` gets changed, run `cmake --build build` again to rerun ANTLR.
+First build downloads ANTLR 4.13.2 jar and C++ runtime. If `grammar/PseudoPython.g4` gets changed, run `cmake --build build` again to rerun ANTLR.
 
 If you already have the ANTLR jar you can use:
 `cmake -S . -B build -G "MinGW Makefiles" -DANTLR_JAR=C:/path/to/antlr-4.13.2-complete.jar`
@@ -108,7 +107,7 @@ If you already have the ANTLR jar you can use:
 ## Running
 
 ```
-build/python_parser tests/project_deliverable_2.py
+build/python_parser tests/project_deliverable_3.py
 ```
 
 It prints the parse tree two ways:
@@ -134,8 +133,18 @@ Parsed example.py with no errors.
 Errors point to the line and column:
 ```
 line 10:4 indent doesn't line up with any block above it
-line 17:0 extraneous input 'else' expecting {'if', NAME, DEDENT}
+line 14:0 missing INDENT at 'z'
+line 2:0 'break' outside loop
 ```
+
+### Running the tests
+To run every test file at once (needs Python 3):
+
+```
+python tests/run_tests.py
+```
+
+It prints `PASS` or `FAIL` for each file. Every file should parse with no errors, except `bad_indentation_test.py`, which is split into its sections and each section has to give an error on its own.
 
 ## Files
 - `grammar/PseudoPython.g4` - the grammar (lexer and parser rules)
@@ -148,12 +157,15 @@ line 17:0 extraneous input 'else' expecting {'if', NAME, DEDENT}
 All of these should parse with no errors except `bad_indentation_test.py`.
 - `tests/project_deliverable_1.py` - test file for deliverable 1
 - `tests/project_deliverable_2.py` - test file for deliverable 2
+- `tests/project_deliverable_3.py` - test file for deliverable 3
 - `tests/arithmetic_test.py` - all five operators, precedence, left associativity, unary minus
 - `tests/assignment_test.py` - all five assignment operators with different values
 - `tests/datatypes_test.py` - each data type
 - `tests/lists_test.py` - empty, nested, mixed, and trailing comma lists
 - `tests/conditions_test.py` - comparisons, and/or/not, precedence, parentheses
 - `tests/indentation_test.py` - nested if/elif/else blocks, multi level dedents, tabs, blank/comment lines in blocks
-- `tests/loops_test.py` - `while` and `for` loops, each kind of value after `in`, `range` with 1, 2 and 3 arguments, loops with `else`
+- `tests/loops_test.py` - `while` and `for` loops, each kind of value after `in`, `range` with 1, 2 and 3 arguments, loops with `else`, function calls on their own line
+- `tests/nested_test.py` - loops and ifs nested inside each other in every combination, deep nesting, closing several blocks at once, `break`/`continue`/`pass`
 - `tests/comments_test.py` - `#` comments in different places, triple quoted comments, `#` inside strings
-- `tests/bad_indentation_test.py` - every section should give an error
+- `tests/bad_indentation_test.py` - every section should give an error (bad indentation, missing loop bodies, `break`/`continue` outside a loop)
+- `tests/run_tests.py` - runs all of the above and checks each one did what it should

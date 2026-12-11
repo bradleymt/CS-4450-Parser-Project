@@ -115,3 +115,8 @@ for i in range(3):
         total += i * j
 while a < b:
     a += 1
+
+# function call on its own line, like print
+for i in range(3):
+    print(i)
+print("done", total)
