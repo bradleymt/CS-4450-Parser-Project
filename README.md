@@ -6,10 +6,6 @@ I would even say it's the best one ever made. - Michael
 A parser for a subset of Python 3, written as an ANTLR 4 grammar with a C++ driver.
 It reads a `.py` file, builds a parse tree, prints it, and reports any syntax errors.
 
-## Demo
-<!-- TODO: make a really awesome video -->
-Video: Nada
-
 ## Team
 | Member | Work |
 |---|---|
